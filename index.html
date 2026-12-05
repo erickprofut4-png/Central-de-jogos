@@ -1,0 +1,1156 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central de Jogos Selecionados & Quiz de Bandeiras</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "-apple-system", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at top, #111827 0%, #030712 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    canvas {
+      touch-action: none;
+    }
+    .flag-svg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-400 selection:text-slate-950">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Cabeçalho -->
+    <header class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-xl shadow-lg shrink-0">
+          🎮
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white">
+            Central de Jogos & Bandeiras
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Forca, Memória, Adivinhe o Número, Stop, Pong e Quiz de Bandeiras
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <button
+          id="soundBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">Som: ON</span>
+        </button>
+        <span id="activePill" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-xs font-extrabold text-sky-300">
+          3. Jogo da Forca
+        </span>
+      </div>
+    </header>
+
+    <!-- Navegação por abas -->
+    <nav id="tabsNav" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      <button type="button" data-tab="forca" class="tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-400 text-slate-950 shadow transition cursor-pointer">
+        3. Forca
+      </button>
+      <button type="button" data-tab="memoria" class="tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer">
+        7. Memória
+      </button>
+      <button type="button" data-tab="adivinha" class="tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer">
+        8. Adivinhe Nº
+      </button>
+      <button type="button" data-tab="stop" class="tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer">
+        17. Stop
+      </button>
+      <button type="button" data-tab="pong" class="tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer">
+        19. Pong
+      </button>
+      <button type="button" data-tab="bandeiras" class="tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer">
+        🌍 Bandeiras
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         ABA 1: JOGO DA FORCA (#3)
+    ========================================================== -->
+    <section id="panel-forca" class="game-panel bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">3. Jogo da Forca</h2>
+          <p class="text-xs text-slate-400">Clique nas letras ou digite no teclado físico</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="forcaCat" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white outline-none focus:border-sky-400">
+            <option value="animais">Animais</option>
+            <option value="paises">Países</option>
+            <option value="objetos">Objetos</option>
+          </select>
+          <button type="button" id="forcaNewBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer">
+            Nova Palavra
+          </button>
+        </div>
+      </div>
+
+      <div id="forcaStatus" class="text-sm font-bold text-slate-200 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-center"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-4 flex justify-center bg-slate-950 border border-slate-800 rounded-2xl p-4">
+          <svg viewBox="0 0 180 200" class="w-40 h-44">
+            <line x1="20" y1="185" x2="115" y2="185" stroke="#64748b" stroke-width="5" stroke-linecap="round" />
+            <line x1="60" y1="185" x2="60" y2="20" stroke="#64748b" stroke-width="5" stroke-linecap="round" />
+            <line x1="60" y1="20" x2="130" y2="20" stroke="#64748b" stroke-width="5" stroke-linecap="round" />
+            <line x1="130" y1="20" x2="130" y2="42" stroke="#64748b" stroke-width="3" />
+            <circle id="f-part-0" cx="130" cy="58" r="16" fill="none" stroke="#f43f5e" stroke-width="3.5" class="hidden" />
+            <line id="f-part-1" x1="130" y1="74" x2="130" y2="122" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round" class="hidden" />
+            <line id="f-part-2" x1="130" y1="86" x2="106" y2="108" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round" class="hidden" />
+            <line id="f-part-3" x1="130" y1="86" x2="154" y2="108" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round" class="hidden" />
+            <line id="f-part-4" x1="130" y1="122" x2="110" y2="156" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round" class="hidden" />
+            <line id="f-part-5" x1="130" y1="122" x2="150" y2="156" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round" class="hidden" />
+          </svg>
+        </div>
+
+        <div class="md:col-span-8 space-y-5">
+          <div id="forcaSlots" class="flex flex-wrap justify-center md:justify-start gap-2"></div>
+          <div id="forcaKeys" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 2: JOGO DA MEMÓRIA (#7)
+    ========================================================== -->
+    <section id="panel-memoria" class="game-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">7. Jogo da Memória</h2>
+          <p class="text-xs text-slate-400">Encontre os 8 pares com o menor número de jogadas</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="memMoves" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-extrabold text-sky-400">Jogadas: 0</span>
+          <span id="memTime" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-extrabold text-amber-300">Tempo: 0s</span>
+          <button type="button" id="memResetBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <div id="memStatus" class="text-sm font-bold text-slate-200 text-center">Clique em duas cartas para começar!</div>
+      <div id="memGrid" class="grid grid-cols-4 gap-2.5 sm:gap-3 max-w-md mx-auto"></div>
+    </section>
+
+    <!-- =========================================================
+         ABA 3: ADIVINHE O NÚMERO (#8)
+    ========================================================== -->
+    <section id="panel-adivinha" class="game-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">8. Adivinhe o Número</h2>
+          <p class="text-xs text-slate-400">Descubra o número secreto seguindo as dicas</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="guessRange" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white outline-none focus:border-sky-400">
+            <option value="50">1 a 50 (7 tentativas)</option>
+            <option value="100" selected>1 a 100 (8 tentativas)</option>
+            <option value="500">1 a 500 (10 tentativas)</option>
+          </select>
+          <button type="button" id="guessNewBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer">
+            Novo Número
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-lg mx-auto space-y-4">
+        <div id="guessStatus" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center text-sm sm:text-base font-extrabold text-white"></div>
+
+        <form id="guessForm" class="flex gap-2">
+          <input
+            type="number"
+            id="guessInput"
+            placeholder="Digite seu palpite..."
+            class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none"
+          />
+          <button type="submit" id="guessSubmitBtn" class="px-6 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-sm transition cursor-pointer">
+            Chutar
+          </button>
+        </form>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Histórico de Palpites</div>
+          <div id="guessHistory" class="flex flex-wrap gap-1.5 text-xs text-slate-300 min-h-[24px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 4: STOP / ADEDONHA (#17)
+    ========================================================== -->
+    <section id="panel-stop" class="game-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">17. Stop / Adedonha</h2>
+          <p class="text-xs text-slate-400">Sorteio de letra sem repetir e cronômetro regressivo de 45s</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="stopNewBtn" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer">
+            Sortear Letra e Iniciar
+          </button>
+          <button type="button" id="stopClearBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer">
+            Limpar Campos
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-950 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Letra:</span>
+          <span id="stopLetter" class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 text-3xl font-black flex items-center justify-center shadow">-</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="stopTimer" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-base font-black text-sky-400">Tempo: 45s</span>
+          <button type="button" id="stopShoutBtn" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-black transition cursor-pointer">
+            ✋ STOP!
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-slate-300">Nome</label>
+          <input type="text" class="stop-input w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ex.: Ana" />
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-slate-300">Animal</label>
+          <input type="text" class="stop-input w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ex.: Anta" />
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-slate-300">Fruta / Comida</label>
+          <input type="text" class="stop-input w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ex.: Amora" />
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-slate-300">Cidade / País</label>
+          <input type="text" class="stop-input w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ex.: Alemanha" />
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-slate-300">Objeto / Cor</label>
+          <input type="text" class="stop-input w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ex.: Azul" />
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-slate-300">Marca / Filme</label>
+          <input type="text" class="stop-input w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-sm text-white outline-none" placeholder="Ex.: Avatar" />
+        </div>
+      </div>
+
+      <div id="stopStatus" class="text-xs sm:text-sm font-bold text-slate-300 text-center">
+        Clique em "Sortear Letra e Iniciar" para começar a rodada.
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 5: PONG RETRÔ (#19)
+    ========================================================== -->
+    <section id="panel-pong" class="game-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">19. Pong Retrô</h2>
+          <p class="text-xs text-slate-400">Arraste no campo, use o mouse ou teclas W/S e Setas ↑/↓</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="pongMode" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white outline-none focus:border-sky-400">
+            <option value="cpu">1 Jogador vs CPU</option>
+            <option value="2p">2 Jogadores (W/S e ↑/↓)</option>
+          </select>
+          <button type="button" id="pongResetBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer">
+            Reiniciar Placar
+          </button>
+        </div>
+      </div>
+
+      <div id="pongScore" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-center text-sm sm:text-base font-black text-white">
+        Jogador 1: 0 | CPU: 0
+      </div>
+
+      <div class="max-w-2xl mx-auto">
+        <canvas id="pongCanvas" class="w-full rounded-2xl border-2 border-slate-700 bg-slate-950 block"></canvas>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 6: QUIZ DE BANDEIRAS E CAPITAIS (BANDEIRAS EM SVG)
+    ========================================================== -->
+    <section id="panel-bandeiras" class="game-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">Quiz de Bandeiras e Capitais</h2>
+          <p class="text-xs text-slate-400">Escolha a dificuldade e o modo de jogo</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="flagDiff" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white outline-none focus:border-sky-400">
+            <option value="facil">Fácil</option>
+            <option value="medio" selected>Médio</option>
+            <option value="dificil">Difícil</option>
+          </select>
+          <select id="flagMode" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white outline-none focus:border-sky-400">
+            <option value="pais">Adivinhar País</option>
+            <option value="capital">Adivinhar Capital</option>
+          </select>
+          <span id="flagScore" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-extrabold text-amber-300">
+            Pontos: 0 | Sequência: 0
+          </span>
+        </div>
+      </div>
+
+      <div class="max-w-xl mx-auto space-y-5 text-center">
+        <div id="flagPrompt" class="text-base sm:text-lg font-extrabold text-white"></div>
+
+        <!-- Bandeira renderizada em SVG vetorial limpo -->
+        <div id="flagSvgBox" class="flag-svg w-52 h-36 sm:w-64 sm:h-44 mx-auto rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl bg-slate-950"></div>
+
+        <div id="flagOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left"></div>
+
+        <div id="flagFeedback" class="text-sm font-bold min-h-[24px]"></div>
+
+        <div>
+          <button type="button" id="flagNextBtn" class="hidden px-6 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-sm transition cursor-pointer">
+            Próxima Bandeira →
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================
+      // ÁUDIO SINTÉTICO OPCIONAL (WEB AUDIO API)
+      // =========================================================
+      let soundOn = true;
+      let audioCtx = null;
+
+      function playTone(freq = 500, dur = 0.08, type = "sine", vol = 0.1) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function sfxWin() {
+        playTone(523.25, 0.09, "triangle", 0.12);
+        setTimeout(() => playTone(659.25, 0.09, "triangle", 0.12), 85);
+        setTimeout(() => playTone(783.99, 0.18, "triangle", 0.14), 170);
+      }
+
+      function sfxLose() {
+        playTone(250, 0.12, "sawtooth", 0.09);
+        setTimeout(() => playTone(185, 0.2, "sawtooth", 0.09), 115);
+      }
+
+      function sfxClick() {
+        playTone(620, 0.045, "sine", 0.07);
+      }
+
+      document.getElementById("soundBtn").addEventListener("click", () => {
+        soundOn = !soundOn;
+        document.getElementById("soundIcon").textContent = soundOn ? "🔊" : "🔇";
+        document.getElementById("soundText").textContent = soundOn ? "Som: ON" : "Som: OFF";
+        if (soundOn) sfxClick();
+      });
+
+      // =========================================================
+      // NAVEGAÇÃO ENTRE ABAS
+      // =========================================================
+      let currentTab = "forca";
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".game-panel");
+      const activePill = document.getElementById("activePill");
+
+      const tabLabels = {
+        forca: "3. Jogo da Forca",
+        memoria: "7. Jogo da Memória",
+        adivinha: "8. Adivinhe o Número",
+        stop: "17. Stop / Adedonha",
+        pong: "19. Pong Retrô",
+        bandeiras: "Quiz de Bandeiras"
+      };
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          currentTab = target;
+          sfxClick();
+
+          tabButtons.forEach((b) => {
+            b.className = "tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer";
+          });
+          btn.className = "tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-400 text-slate-950 shadow transition cursor-pointer";
+
+          activePill.textContent = tabLabels[target] || target;
+
+          panels.forEach((p) => {
+            p.classList.toggle("hidden", p.id !== `panel-${target}`);
+          });
+
+          if (target === "pong") {
+            resizePongCanvas();
+            startPongLoop();
+          } else {
+            stopPongLoop();
+          }
+        });
+      });
+
+      // =========================================================
+      // 1. JOGO DA FORCA (#3)
+      // =========================================================
+      const forcaWords = {
+        animais: ["ELEFANTE", "GIRAFA", "TARTARUGA", "CANGURU", "LEOPARDO", "GOLFINHO", "FLAMINGO", "CROCODILO"],
+        paises: ["BRASIL", "PORTUGAL", "JAPAO", "CANADA", "ARGENTINA", "NORUEGA", "MARROCOS", "ALEMANHA"],
+        objetos: ["LAMPADA", "BUSSOLA", "TELEFONE", "MOCHILA", "CADERNO", "RELOGIO", "CADEIRA", "TESOURA"]
+      };
+
+      let forcaSecret = "";
+      let forcaGuessed = new Set();
+      let forcaErrors = 0;
+
+      function initForca() {
+        const cat = document.getElementById("forcaCat").value;
+        const pool = forcaWords[cat] || forcaWords.animais;
+        const candidates = pool.filter((w) => w !== forcaSecret);
+        forcaSecret = candidates[Math.floor(Math.random() * candidates.length)];
+        forcaGuessed = new Set();
+        forcaErrors = 0;
+        for (let i = 0; i < 6; i++) {
+          document.getElementById(`f-part-${i}`).classList.add("hidden");
+        }
+        renderForca();
+      }
+
+      function guessForcaLetter(letter) {
+        if (currentTab !== "forca") return;
+        if (forcaGuessed.has(letter) || forcaErrors >= 6) return;
+        const alreadyWon = forcaSecret.split("").every((c) => forcaGuessed.has(c));
+        if (alreadyWon) return;
+
+        forcaGuessed.add(letter);
+        if (!forcaSecret.includes(letter)) {
+          if (forcaErrors < 6) {
+            document.getElementById(`f-part-${forcaErrors}`).classList.remove("hidden");
+          }
+          forcaErrors++;
+          playTone(230, 0.08, "sawtooth", 0.08);
+        } else {
+          sfxClick();
+        }
+        renderForca();
+      }
+
+      function renderForca() {
+        const slotsEl = document.getElementById("forcaSlots");
+        slotsEl.innerHTML = "";
+        let won = true;
+
+        for (const ch of forcaSecret) {
+          const box = document.createElement("div");
+          box.className = "w-9 h-11 sm:w-11 sm:h-12 rounded-xl bg-slate-950 border-b-4 border-sky-400 flex items-center justify-center text-xl sm:text-2xl font-black text-white";
+          if (forcaGuessed.has(ch) || forcaErrors >= 6) {
+            box.textContent = ch;
+          } else {
+            won = false;
+          }
+          slotsEl.appendChild(box);
+        }
+
+        const statusEl = document.getElementById("forcaStatus");
+        if (won && forcaErrors < 6) {
+          statusEl.innerHTML = `<span class="text-emerald-400">🎉 Você acertou a palavra "${forcaSecret}"!</span>`;
+          sfxWin();
+        } else if (forcaErrors >= 6) {
+          statusEl.innerHTML = `<span class="text-rose-400">Fim de jogo! A palavra era "${forcaSecret}".</span>`;
+          sfxLose();
+        } else {
+          statusEl.textContent = `Erros: ${forcaErrors} de 6`;
+        }
+
+        const keysEl = document.getElementById("forcaKeys");
+        keysEl.innerHTML = "";
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach((letter) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = letter;
+          const used = forcaGuessed.has(letter);
+          const gameDone = won || forcaErrors >= 6;
+
+          if (used) {
+            btn.disabled = true;
+            btn.className = forcaSecret.includes(letter)
+              ? "py-2.5 rounded-lg border border-emerald-400 bg-emerald-500/25 text-emerald-200 font-extrabold text-xs sm:text-sm"
+              : "py-2.5 rounded-lg border border-rose-500/50 bg-rose-500/20 text-rose-300 opacity-50 font-extrabold text-xs sm:text-sm";
+          } else {
+            btn.disabled = gameDone;
+            btn.className =
+              "py-2.5 rounded-lg border border-slate-700 bg-slate-950 hover:bg-slate-800 hover:border-sky-400 text-white font-extrabold text-xs sm:text-sm cursor-pointer disabled:opacity-40";
+          }
+
+          btn.addEventListener("click", () => guessForcaLetter(letter));
+          keysEl.appendChild(btn);
+        });
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (currentTab !== "forca") return;
+        const key = e.key.toUpperCase();
+        if (/^[A-Z]$/.test(key)) {
+          guessForcaLetter(key);
+        }
+      });
+
+      document.getElementById("forcaNewBtn").addEventListener("click", initForca);
+      document.getElementById("forcaCat").addEventListener("change", initForca);
+      initForca();
+
+      // =========================================================
+      // 2. JOGO DA MEMÓRIA (#7)
+      // =========================================================
+      const memIcons = ["🚀", "🎸", "🍕", "⚡", "🎯", "💎", "🦊", "🎲"];
+      let memCards = [];
+      let memFlipped = [];
+      let memMatched = 0;
+      let memMoves = 0;
+      let memSec = 0;
+      let memTimerId = null;
+      let memStarted = false;
+
+      function initMemory() {
+        clearInterval(memTimerId);
+        memSec = 0;
+        memMoves = 0;
+        memMatched = 0;
+        memFlipped = [];
+        memStarted = false;
+
+        document.getElementById("memMoves").textContent = "Jogadas: 0";
+        document.getElementById("memTime").textContent = "Tempo: 0s";
+        document.getElementById("memStatus").textContent = "Clique em duas cartas para começar!";
+
+        memCards = [...memIcons, ...memIcons]
+          .map((icon, idx) => ({ id: idx, icon, revealed: false, matched: false }))
+          .sort(() => Math.random() - 0.5);
+
+        renderMemory();
+      }
+
+      function startMemTimerIfNeeded() {
+        if (memStarted) return;
+        memStarted = true;
+        memTimerId = setInterval(() => {
+          memSec++;
+          document.getElementById("memTime").textContent = `Tempo: ${memSec}s`;
+        }, 1000);
+      }
+
+      function renderMemory() {
+        const grid = document.getElementById("memGrid");
+        grid.innerHTML = "";
+
+        memCards.forEach((card) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isUp = card.revealed || card.matched;
+
+          btn.className = card.matched
+            ? "aspect-square rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 text-3xl sm:text-4xl flex items-center justify-center transition"
+            : isUp
+            ? "aspect-square rounded-2xl border-2 border-sky-400 bg-sky-500/20 text-3xl sm:text-4xl flex items-center justify-center transition"
+            : "aspect-square rounded-2xl border border-slate-700 bg-slate-950 hover:bg-slate-800 hover:border-sky-400 text-2xl font-black text-slate-500 flex items-center justify-center cursor-pointer transition";
+
+          btn.textContent = isUp ? card.icon : "?";
+
+          btn.addEventListener("click", () => {
+            if (card.revealed || card.matched || memFlipped.length >= 2) return;
+            startMemTimerIfNeeded();
+            card.revealed = true;
+            memFlipped.push(card);
+            sfxClick();
+            renderMemory();
+
+            if (memFlipped.length === 2) {
+              memMoves++;
+              document.getElementById("memMoves").textContent = `Jogadas: ${memMoves}`;
+              const [a, b] = memFlipped;
+
+              if (a.icon === b.icon) {
+                a.matched = true;
+                b.matched = true;
+                memMatched++;
+                memFlipped = [];
+                playTone(720, 0.09, "triangle", 0.11);
+                renderMemory();
+
+                if (memMatched === memIcons.length) {
+                  clearInterval(memTimerId);
+                  sfxWin();
+                  document.getElementById("memStatus").innerHTML =
+                    `<span class="text-emerald-400">🎉 Concluído em ${memMoves} jogadas e ${memSec}s!</span>`;
+                }
+              } else {
+                setTimeout(() => {
+                  a.revealed = false;
+                  b.revealed = false;
+                  memFlipped = [];
+                  renderMemory();
+                }, 620);
+              }
+            }
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById("memResetBtn").addEventListener("click", initMemory);
+      initMemory();
+
+      // =========================================================
+      // 3. ADIVINHE O NÚMERO (#8)
+      // =========================================================
+      let secretNum = 0;
+      let attemptsLeft = 8;
+      let guessOver = false;
+
+      function initGuess() {
+        const maxVal = Number(document.getElementById("guessRange").value);
+        attemptsLeft = maxVal === 50 ? 7 : maxVal === 100 ? 8 : 10;
+        secretNum = Math.floor(Math.random() * maxVal) + 1;
+        guessOver = false;
+
+        document.getElementById("guessInput").value = "";
+        document.getElementById("guessInput").disabled = false;
+        document.getElementById("guessSubmitBtn").disabled = false;
+        document.getElementById("guessHistory").innerHTML = "";
+        document.getElementById("guessStatus").textContent =
+          `Estou pensando em um número de 1 a ${maxVal}. Restam ${attemptsLeft} tentativas.`;
+      }
+
+      document.getElementById("guessForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (guessOver) return;
+        const input = document.getElementById("guessInput");
+        const maxVal = Number(document.getElementById("guessRange").value);
+        const val = Number(input.value);
+        if (!val || val < 1 || val > maxVal) return;
+
+        attemptsLeft--;
+        const statusEl = document.getElementById("guessStatus");
+        const histEl = document.getElementById("guessHistory");
+
+        if (val === secretNum) {
+          guessOver = true;
+          input.disabled = true;
+          document.getElementById("guessSubmitBtn").disabled = true;
+          sfxWin();
+          statusEl.innerHTML = `<span class="text-emerald-400">🎉 Acertou! O número secreto era ${secretNum}.</span>`;
+          return;
+        }
+
+        const dir = val < secretNum ? "MAIOR" : "MENOR";
+        const badge = document.createElement("span");
+        badge.className = "px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-bold";
+        badge.textContent = `${val} (${dir})`;
+        histEl.appendChild(badge);
+
+        if (attemptsLeft <= 0) {
+          guessOver = true;
+          input.disabled = true;
+          document.getElementById("guessSubmitBtn").disabled = true;
+          sfxLose();
+          statusEl.innerHTML = `<span class="text-rose-400">Acabaram as tentativas! O número era ${secretNum}.</span>`;
+        } else {
+          sfxClick();
+          statusEl.textContent = `O número secreto é ${dir} que ${val}. Restam ${attemptsLeft} tentativa(s).`;
+        }
+
+        input.value = "";
+        input.focus();
+      });
+
+      document.getElementById("guessNewBtn").addEventListener("click", initGuess);
+      document.getElementById("guessRange").addEventListener("change", initGuess);
+      initGuess();
+
+      // =========================================================
+      // 4. STOP / ADEDONHA (#17)
+      // =========================================================
+      const stopLetters = "ABCDEFGHIJLMNOPQRSTUV".split("");
+      const usedStopLetters = new Set();
+      let stopTimerId = null;
+      let stopSeconds = 45;
+
+      function startStopRound() {
+        clearInterval(stopTimerId);
+        if (usedStopLetters.size >= stopLetters.length) usedStopLetters.clear();
+
+        const avail = stopLetters.filter((l) => !usedStopLetters.has(l));
+        const letter = avail[Math.floor(Math.random() * avail.length)];
+        usedStopLetters.add(letter);
+
+        document.getElementById("stopLetter").textContent = letter;
+        stopSeconds = 45;
+        document.getElementById("stopTimer").textContent = `Tempo: ${stopSeconds}s`;
+        document.getElementById("stopStatus").textContent = `Preencha as 6 categorias começando com a letra "${letter}"!`;
+        sfxWin();
+
+        stopTimerId = setInterval(() => {
+          stopSeconds--;
+          document.getElementById("stopTimer").textContent = `Tempo: ${stopSeconds}s`;
+          if (stopSeconds <= 0) {
+            clearInterval(stopTimerId);
+            sfxLose();
+            document.getElementById("stopStatus").innerHTML = `<span class="text-rose-400 font-black">⏰ Tempo esgotado! STOP!</span>`;
+          }
+        }, 1000);
+      }
+
+      document.getElementById("stopNewBtn").addEventListener("click", startStopRound);
+      document.getElementById("stopShoutBtn").addEventListener("click", () => {
+        clearInterval(stopTimerId);
+        sfxWin();
+        document.getElementById("stopStatus").innerHTML = `<span class="text-emerald-400 font-black">✋ STOP! Rodada encerrada com ${stopSeconds}s restantes.</span>`;
+      });
+      document.getElementById("stopClearBtn").addEventListener("click", () => {
+        document.querySelectorAll(".stop-input").forEach((inp) => { inp.value = ""; });
+        sfxClick();
+      });
+
+      // =========================================================
+      // 5. PONG RETRÔ (#19) — CANVAS RESPONSIVO
+      // =========================================================
+      const pongCanvas = document.getElementById("pongCanvas");
+      const pongCtx = pongCanvas.getContext("2d");
+      let pongRafId = null;
+      let p1Score = 0;
+      let p2Score = 0;
+      const pongKeys = {};
+
+      const pong = {
+        w: 680,
+        h: 360,
+        p1Y: 140,
+        p2Y: 140,
+        padW: 12,
+        padH: 80,
+        bx: 340,
+        by: 180,
+        r: 8,
+        vx: 4.5,
+        vy: 3
+      };
+
+      function resizePongCanvas() {
+        const container = pongCanvas.parentElement;
+        if (!container) return;
+        const rectWidth = Math.max(280, Math.min(680, container.clientWidth));
+        const ratio = 360 / 680;
+        pongCanvas.width = rectWidth;
+        pongCanvas.height = Math.round(rectWidth * ratio);
+        pong.w = pongCanvas.width;
+        pong.h = pongCanvas.height;
+        pong.padH = Math.max(54, Math.round(pong.h * 0.22));
+        pong.p1Y = Math.min(pong.h - pong.padH, pong.p1Y);
+        pong.p2Y = Math.min(pong.h - pong.padH, pong.p2Y);
+      }
+
+      function resetPongBall(dir = 1) {
+        pong.bx = pong.w / 2;
+        pong.by = pong.h / 2;
+        const baseSpeed = Math.max(3.4, pong.w * 0.0068);
+        pong.vx = baseSpeed * dir;
+        pong.vy = (Math.random() > 0.5 ? 1 : -1) * (baseSpeed * 0.68);
+      }
+
+      function updatePongScoreUI() {
+        const mode = document.getElementById("pongMode").value;
+        const p2Name = mode === "cpu" ? "CPU" : "Jogador 2";
+        document.getElementById("pongScore").textContent = `Jogador 1: ${p1Score} | ${p2Name}: ${p2Score}`;
+      }
+
+      function stepPong() {
+        const mode = document.getElementById("pongMode").value;
+        const moveStep = Math.max(4.5, pong.h * 0.018);
+
+        if (pongKeys["KeyW"]) pong.p1Y -= moveStep;
+        if (pongKeys["KeyS"]) pong.p1Y += moveStep;
+
+        if (mode === "2p") {
+          if (pongKeys["ArrowUp"]) pong.p2Y -= moveStep;
+          if (pongKeys["ArrowDown"]) pong.p2Y += moveStep;
+        } else {
+          const center = pong.p2Y + pong.padH / 2;
+          const aiSpeed = moveStep * 0.72;
+          if (center < pong.by - 8) pong.p2Y += aiSpeed;
+          else if (center > pong.by + 8) pong.p2Y -= aiSpeed;
+        }
+
+        pong.p1Y = Math.max(0, Math.min(pong.h - pong.padH, pong.p1Y));
+        pong.p2Y = Math.max(0, Math.min(pong.h - pong.padH, pong.p2Y));
+
+        pong.bx += pong.vx;
+        pong.by += pong.vy;
+
+        if (pong.by - pong.r <= 0 || pong.by + pong.r >= pong.h) {
+          pong.vy *= -1;
+        }
+
+        const leftX = 18;
+        const rightX = pong.w - 18 - pong.padW;
+
+        if (
+          pong.bx - pong.r <= leftX + pong.padW &&
+          pong.by >= pong.p1Y &&
+          pong.by <= pong.p1Y + pong.padH &&
+          pong.vx < 0
+        ) {
+          pong.vx = Math.abs(pong.vx) * 1.04;
+          playTone(540, 0.05, "square", 0.07);
+        }
+
+        if (
+          pong.bx + pong.r >= rightX &&
+          pong.by >= pong.p2Y &&
+          pong.by <= pong.p2Y + pong.padH &&
+          pong.vx > 0
+        ) {
+          pong.vx = -Math.abs(pong.vx) * 1.04;
+          playTone(440, 0.05, "square", 0.07);
+        }
+
+        if (pong.bx < 0) {
+          p2Score++;
+          updatePongScoreUI();
+          resetPongBall(1);
+        } else if (pong.bx > pong.w) {
+          p1Score++;
+          updatePongScoreUI();
+          sfxWin();
+          resetPongBall(-1);
+        }
+
+        pongCtx.fillStyle = "#020617";
+        pongCtx.fillRect(0, 0, pong.w, pong.h);
+
+        pongCtx.setLineDash([6, 6]);
+        pongCtx.strokeStyle = "#334155";
+        pongCtx.beginPath();
+        pongCtx.moveTo(pong.w / 2, 0);
+        pongCtx.lineTo(pong.w / 2, pong.h);
+        pongCtx.stroke();
+        pongCtx.setLineDash([]);
+
+        pongCtx.fillStyle = "#38bdf8";
+        pongCtx.fillRect(leftX, pong.p1Y, pong.padW, pong.padH);
+
+        pongCtx.fillStyle = "#22c55e";
+        pongCtx.fillRect(rightX, pong.p2Y, pong.padW, pong.padH);
+
+        pongCtx.beginPath();
+        pongCtx.arc(pong.bx, pong.by, pong.r, 0, Math.PI * 2);
+        pongCtx.fillStyle = "#facc15";
+        pongCtx.fill();
+
+        pongRafId = requestAnimationFrame(stepPong);
+      }
+
+      function startPongLoop() {
+        if (!pongRafId) {
+          updatePongScoreUI();
+          pongRafId = requestAnimationFrame(stepPong);
+        }
+      }
+
+      function stopPongLoop() {
+        if (pongRafId) {
+          cancelAnimationFrame(pongRafId);
+          pongRafId = null;
+        }
+      }
+
+      function handlePongPointer(clientY) {
+        const rect = pongCanvas.getBoundingClientRect();
+        const relY = ((clientY - rect.top) / rect.height) * pong.h;
+        pong.p1Y = Math.max(0, Math.min(pong.h - pong.padH, relY - pong.padH / 2));
+      }
+
+      pongCanvas.addEventListener("mousemove", (e) => handlePongPointer(e.clientY));
+      pongCanvas.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) handlePongPointer(e.touches[0].clientY);
+      }, { passive: true });
+
+      window.addEventListener("keydown", (e) => {
+        if (currentTab === "pong" && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+          e.preventDefault();
+        }
+        pongKeys[e.code] = true;
+      });
+      window.addEventListener("keyup", (e) => { pongKeys[e.code] = false; });
+      window.addEventListener("resize", () => {
+        if (currentTab === "pong") resizePongCanvas();
+      });
+
+      document.getElementById("pongResetBtn").addEventListener("click", () => {
+        p1Score = 0;
+        p2Score = 0;
+        updatePongScoreUI();
+        resetPongBall(1);
+      });
+
+      document.getElementById("pongMode").addEventListener("change", () => {
+        p1Score = 0;
+        p2Score = 0;
+        updatePongScoreUI();
+        resetPongBall(1);
+      });
+
+      // =========================================================
+      // 6. QUIZ DE BANDEIRAS E CAPITAIS (BANDEIRAS VETORIAIS SVG)
+      // =========================================================
+      const flagsDB = [
+        {
+          country: "Brasil",
+          capital: "Brasília",
+          diff: "facil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#009b3a"/><polygon points="150,22 276,100 150,178 24,100" fill="#fedf00"/><circle cx="150" cy="100" r="46" fill="#002776"/><path d="M106,92 Q150,76 194,106" fill="none" stroke="#ffffff" stroke-width="6"/></svg>`
+        },
+        {
+          country: "Japão",
+          capital: "Tóquio",
+          diff: "facil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#ffffff"/><circle cx="150" cy="100" r="56" fill="#bc002d"/></svg>`
+        },
+        {
+          country: "França",
+          capital: "Paris",
+          diff: "facil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="100" height="200" x="0" fill="#002395"/><rect width="100" height="200" x="100" fill="#ffffff"/><rect width="100" height="200" x="200" fill="#ed2939"/></svg>`
+        },
+        {
+          country: "Itália",
+          capital: "Roma",
+          diff: "facil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="100" height="200" x="0" fill="#009246"/><rect width="100" height="200" x="100" fill="#ffffff"/><rect width="100" height="200" x="200" fill="#ce2b37"/></svg>`
+        },
+        {
+          country: "Alemanha",
+          capital: "Berlim",
+          diff: "facil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="67" y="0" fill="#000000"/><rect width="300" height="67" y="67" fill="#dd0000"/><rect width="300" height="66" y="134" fill="#ffce00"/></svg>`
+        },
+        {
+          country: "Argentina",
+          capital: "Buenos Aires",
+          diff: "facil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="67" y="0" fill="#74acdf"/><rect width="300" height="66" y="67" fill="#ffffff"/><rect width="300" height="67" y="133" fill="#74acdf"/><circle cx="150" cy="100" r="20" fill="#f6b40e"/></svg>`
+        },
+        {
+          country: "Portugal",
+          capital: "Lisboa",
+          diff: "medio",
+          svg: `<svg viewBox="0 0 300 200"><rect width="115" height="200" x="0" fill="#006600"/><rect width="185" height="200" x="115" fill="#ff0000"/><circle cx="115" cy="100" r="34" fill="#ffcc00"/><circle cx="115" cy="100" r="22" fill="#ffffff" stroke="#cc0000" stroke-width="5"/></svg>`
+        },
+        {
+          country: "Espanha",
+          capital: "Madri",
+          diff: "medio",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="50" y="0" fill="#aa151b"/><rect width="300" height="100" y="50" fill="#f1bf00"/><rect width="300" height="50" y="150" fill="#aa151b"/><rect x="75" y="78" width="24" height="44" rx="4" fill="#aa151b"/></svg>`
+        },
+        {
+          country: "Suíça",
+          capital: "Berna",
+          diff: "medio",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#d52b1e"/><rect x="132" y="45" width="36" height="110" fill="#ffffff"/><rect x="95" y="82" width="110" height="36" fill="#ffffff"/></svg>`
+        },
+        {
+          country: "Canadá",
+          capital: "Ottawa",
+          diff: "medio",
+          svg: `<svg viewBox="0 0 300 200"><rect width="75" height="200" x="0" fill="#ff0000"/><rect width="150" height="200" x="75" fill="#ffffff"/><rect width="75" height="200" x="225" fill="#ff0000"/><polygon points="150,48 164,82 195,82 170,104 180,138 150,118 120,138 130,104 105,82 136,82" fill="#ff0000"/></svg>`
+        },
+        {
+          country: "Colômbia",
+          capital: "Bogotá",
+          diff: "medio",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="100" y="0" fill="#fcd116"/><rect width="300" height="50" y="100" fill="#003893"/><rect width="300" height="50" y="150" fill="#ce1126"/></svg>`
+        },
+        {
+          country: "Suécia",
+          capital: "Estocolmo",
+          diff: "dificil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#006aa7"/><rect x="95" y="0" width="32" height="200" fill="#fecc02"/><rect x="0" y="84" width="300" height="32" fill="#fecc02"/></svg>`
+        },
+        {
+          country: "Noruega",
+          capital: "Oslo",
+          diff: "dificil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#ba0c2f"/><rect x="86" y="0" width="44" height="200" fill="#ffffff"/><rect x="0" y="78" width="300" height="44" fill="#ffffff"/><rect x="96" y="0" width="24" height="200" fill="#00205b"/><rect x="0" y="88" width="300" height="24" fill="#00205b"/></svg>`
+        },
+        {
+          country: "Finlândia",
+          capital: "Helsinque",
+          diff: "dificil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#ffffff"/><rect x="90" y="0" width="36" height="200" fill="#003580"/><rect x="0" y="82" width="300" height="36" fill="#003580"/></svg>`
+        },
+        {
+          country: "Peru",
+          capital: "Lima",
+          diff: "dificil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="100" height="200" x="0" fill="#d91023"/><rect width="100" height="200" x="100" fill="#ffffff"/><rect width="100" height="200" x="200" fill="#d91023"/></svg>`
+        },
+        {
+          country: "Ucrânia",
+          capital: "Kiev",
+          diff: "dificil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="100" y="0" fill="#0057b7"/><rect width="300" height="100" y="100" fill="#ffd700"/></svg>`
+        },
+        {
+          country: "Áustria",
+          capital: "Viena",
+          diff: "dificil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="300" height="67" y="0" fill="#ed2939"/><rect width="300" height="66" y="67" fill="#ffffff"/><rect width="300" height="67" y="133" fill="#ed2939"/></svg>`
+        },
+        {
+          country: "Bélgica",
+          capital: "Bruxelas",
+          diff: "dificil",
+          svg: `<svg viewBox="0 0 300 200"><rect width="100" height="200" x="0" fill="#000000"/><rect width="100" height="200" x="100" fill="#fdda24"/><rect width="100" height="200" x="200" fill="#ef3340"/></svg>`
+        }
+      ];
+
+      let flagPoints = 0;
+      let flagStreak = 0;
+      let lastFlagCountry = "";
+
+      function loadFlagQuestion() {
+        const diff = document.getElementById("flagDiff").value;
+        const mode = document.getElementById("flagMode").value;
+
+        const pool = flagsDB.filter((f) => {
+          if (diff === "facil") return f.diff === "facil";
+          if (diff === "medio") return f.diff === "facil" || f.diff === "medio";
+          return true;
+        });
+
+        const withoutRepeat = pool.filter((f) => f.country !== lastFlagCountry);
+        const candidates = withoutRepeat.length ? withoutRepeat : pool;
+        const current = candidates[Math.floor(Math.random() * candidates.length)];
+        lastFlagCountry = current.country;
+
+        document.getElementById("flagSvgBox").innerHTML = current.svg;
+        document.getElementById("flagPrompt").textContent =
+          mode === "pais"
+            ? "De qual país é esta bandeira?"
+            : `Qual é a capital de ${current.country}?`;
+
+        const correctLabel = mode === "pais" ? current.country : current.capital;
+        const distractors = flagsDB
+          .filter((item) => item.country !== current.country)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map((item) => (mode === "pais" ? item.country : item.capital));
+
+        const choices = [correctLabel, ...distractors].sort(() => Math.random() - 0.5);
+        const optGrid = document.getElementById("flagOptions");
+        const feedbackEl = document.getElementById("flagFeedback");
+        const nextBtn = document.getElementById("flagNextBtn");
+
+        optGrid.innerHTML = "";
+        feedbackEl.textContent = "";
+        nextBtn.classList.add("hidden");
+
+        choices.forEach((choice) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "px-4 py-3.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-sky-400 text-sm font-bold text-white transition cursor-pointer";
+          btn.textContent = choice;
+
+          btn.addEventListener("click", () => {
+            optGrid.querySelectorAll("button").forEach((b) => {
+              b.disabled = true;
+              b.classList.remove("hover:bg-slate-800", "hover:border-sky-400", "cursor-pointer");
+            });
+
+            if (choice === correctLabel) {
+              btn.className =
+                "px-4 py-3.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-sm font-extrabold text-emerald-200";
+              flagStreak++;
+              flagPoints += 10 * flagStreak;
+              sfxWin();
+              feedbackEl.innerHTML = `<span class="text-emerald-400">✔ Correto! ${current.country} — Capital: ${current.capital}.</span>`;
+            } else {
+              btn.className =
+                "px-4 py-3.5 rounded-xl bg-rose-500/20 border-2 border-rose-400 text-sm font-extrabold text-rose-200";
+              flagStreak = 0;
+              optGrid.querySelectorAll("button").forEach((b) => {
+                if (b.textContent === correctLabel) {
+                  b.className =
+                    "px-4 py-3.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-sm font-extrabold text-emerald-200";
+                }
+              });
+              sfxLose();
+              feedbackEl.innerHTML = `<span class="text-rose-400">✘ Resposta correta: ${correctLabel} (${current.country} — ${current.capital}).</span>`;
+            }
+
+            document.getElementById("flagScore").textContent =
+              `Pontos: ${flagPoints} | Sequência: ${flagStreak}`;
+            nextBtn.classList.remove("hidden");
+          });
+
+          optGrid.appendChild(btn);
+        });
+      }
+
+      document.getElementById("flagNextBtn").addEventListener("click", loadFlagQuestion);
+      document.getElementById("flagDiff").addEventListener("change", loadFlagQuestion);
+      document.getElementById("flagMode").addEventListener("change", loadFlagQuestion);
+      loadFlagQuestion();
+    })();
+  </script>
+</body>
+</html>
+```
